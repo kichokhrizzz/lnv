@@ -2,10 +2,16 @@
 //  Configuración del generador. Edita aquí sin tocar app.js.
 // ─────────────────────────────────────────────────────────────
 window.LNV_CONFIG = {
-  // Color de acento (sellos, detalles). Prueba también "#c6ff00" (verde ácido).
-  accent: "#ff2b2b",
+  // Paleta: https://coolors.co/palette/e6f4e8-1c182d-8f855f-ead654-e765a1
+  palette: {
+    paper: "#e6f4e8",     // fondo de la ficha
+    ink: "#1c182d",       // tinta, fondos oscuros
+    muted: "#8f855f",     // etiquetas, detalles secundarios
+    highlight: "#ead654", // número de interno, pie
+    accent: "#e765a1",    // sellos, cinta
+  },
 
-  // A dónde lleva el QR de la credencial. Vacío = la URL de esta misma página.
+  // A dónde lleva el QR de la ficha. Vacío = la URL de esta misma página.
   qrUrl: "",
 
   // Link al repo (se muestra en el pie de la página). Vacío = se oculta.
@@ -14,7 +20,7 @@ window.LNV_CONFIG = {
   // Texto al pie de la historia (tu @ de Instagram, por ejemplo).
   footer: "crea la tuya → ",
 
-  // Sugerencias para el campo "canción favorita".
+  // Sugerencias para el campo "cargo" (la canción que escuchas en loop).
   // El usuario puede escribir cualquier otra; completa la lista con el tracklist.
   songs: [
     "Gente Común",
@@ -31,15 +37,13 @@ window.LNV_CONFIG = {
     "VEDETTE",
     "SUPERDIVERSIÓN",
     "TODA LA NOCHE",
-    "ÚLTIMO EN IRSE",
-    "BACKSTAGE DEL ABISMO",
   ],
 
   // Frases del sello (se elige una al azar).
   stamps: [
+    "REINCIDENTE",
+    "SIN FIANZA",
     "LA NOCHE NO TERMINA",
-    "ACCESO TOTAL",
-    "SIN HORA DE SALIDA",
     "NO HAY AMANECER",
   ],
 };

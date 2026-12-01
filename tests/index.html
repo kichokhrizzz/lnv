@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <title>Pruebas · Pase LNV</title>
   <style>
-    body { background: #0c0c0c; color: #ecebe6; font: 14px/1.5 ui-monospace, monospace; padding: 24px; }
+    body { background: #1c182d; color: #e6f4e8; font: 14px/1.5 ui-monospace, monospace; padding: 24px; }
     h1 { font-size: 18px; margin: 0 0 16px; }
     li { list-style: none; padding: 4px 0; }
     .ok::before { content: "✓ "; color: #46d369; }
@@ -46,7 +46,9 @@
 
     await test("config.js define LNV_CONFIG con los campos esperados", () => {
       assert(cfg, "LNV_CONFIG no existe");
-      assert(/^#[0-9a-f]{6}$/i.test(cfg.accent), "accent debe ser un color hex");
+      for (const k of ["paper", "ink", "muted", "highlight", "accent"]) {
+        assert(/^#[0-9a-f]{6}$/i.test(cfg.palette?.[k] ?? ""), `palette.${k} debe ser un color hex`);
+      }
       for (const k of ["songs", "levels", "stamps"]) {
         assert(Array.isArray(cfg[k]) && cfg[k].length, `${k} vacío`);
         cfg[k].forEach((v) => assert(typeof v === "string", `${k} tiene un valor que no es texto`));

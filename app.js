@@ -11,8 +11,12 @@
   const STORY = { w: 1080, h: 1920 };
   const CARD = { w: 780, h: 1230 };
   const PHOTO = { x: 40, y: 400, w: 380, h: 480 };
-  const PAPER = "#ebe9e2";
-  const INK = "#111111";
+  const PAL = CFG.palette;
+  const PAPER = PAL.paper;
+  const INK = PAL.ink;
+  const MUTED = PAL.muted;
+  const ACCENT = PAL.accent;
+  const HIGHLIGHT = PAL.highlight;
   const FONT_D = "Anton, Impact, 'Arial Narrow', sans-serif";
   const FONT_M = "'Space Mono', ui-monospace, monospace";
 
@@ -29,6 +33,11 @@
     offY: 0,
     img: null,
     entry: new Date().toTimeString().slice(0, 5),
+    date: (() => {
+      const d = new Date();
+      const p2 = (n) => String(n).padStart(2, "0");
+      return `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()}`;
+    })(),
   };
 
   const canvas = $("canvas");
@@ -36,7 +45,12 @@
   const cardCanvas = makeCanvas(CARD.w, CARD.h);
   const noise = makeNoise(256);
 
-  document.documentElement.style.setProperty("--accent", CFG.accent);
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty("--bg", INK);
+  rootStyle.setProperty("--fg", PAPER);
+  rootStyle.setProperty("--dim", MUTED);
+  rootStyle.setProperty("--accent", ACCENT);
+  rootStyle.setProperty("--hl", HIGHLIGHT);
 
   // ── Utilidades ─────────────────────────────────────────────
   function makeCanvas(w, h) {
@@ -146,15 +160,20 @@
   function drawPhoto(g) {
     const { x, y, w, h } = PHOTO;
     g.save();
-    g.fillStyle = "#cfcdc6";
+    g.fillStyle = PAPER;
     g.fillRect(x, y, w, h);
+    g.globalAlpha = 0.35;
+    g.fillStyle = MUTED;
+    g.fillRect(x, y, w, h);
+    g.globalAlpha = 1;
 
     if (!state.img) {
-      g.fillStyle = "#8f8d87";
+      g.fillStyle = INK;
       g.font = `40px ${FONT_D}`;
       g.textAlign = "center";
-      g.fillText("TU FOTO", x + w / 2, y + h / 2 + 14);
+      g.fillText("TU FOTO", x + w / 2, y + h / 2 - 20);
       g.restore();
+      drawMugshotOverlay(g);
       strokeFrame(g);
       return;
     }
@@ -172,6 +191,7 @@
 
     g.drawImage(pc, x, y);
     g.restore();
+    drawMugshotOverlay(g);
     strokeFrame(g);
   }
 
@@ -189,6 +209,12 @@
     g.strokeRect(PHOTO.x, PHOTO.y, PHOTO.w, PHOTO.h);
     g.restore();
   }
+
+  function hexRgb(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  const DUO = [hexRgb(INK), hexRgb(PAPER)];
 
   function applyFilter(p, w, h, mode) {
     const d = p.getImageData(0, 0, w, h);
@@ -210,8 +236,11 @@
         l += (r() - 0.5) * 60;
         l = Math.round(l / 48) * 48;
         if (r() < 0.002) l = 20; // motas de tóner
-        const v = Math.max(0, Math.min(255, l));
-        px[i] = px[i + 1] = px[i + 2] = v;
+        const t = Math.max(0, Math.min(255, l)) / 255;
+        // Duotono con la paleta: tinta → papel
+        px[i] = DUO[0][0] + (DUO[1][0] - DUO[0][0]) * t;
+        px[i + 1] = DUO[0][1] + (DUO[1][1] - DUO[0][1]) * t;
+        px[i + 2] = DUO[0][2] + (DUO[1][2] - DUO[0][2]) * t;
       } else {
         // Flash 5 a.m.: blanco quemado al centro, viñeta y grano.
         const dist = Math.hypot(xx - cx, yy - cy) / maxD;
@@ -281,8 +310,8 @@
     const s = makeCanvas(520, 200);
     const p = s.getContext("2d");
     const text = state.stamp;
-    p.strokeStyle = CFG.accent;
-    p.fillStyle = CFG.accent;
+    p.strokeStyle = ACCENT;
+    p.fillStyle = ACCENT;
     p.lineWidth = 8;
     roundRect(p, 10, 10, 500, 180, 18);
     p.stroke();
@@ -307,7 +336,7 @@
     g.save();
     g.translate(cx, cy);
     g.rotate(-0.22);
-    g.scale(0.74, 0.74);
+    g.scale(0.62, 0.62);
     g.globalAlpha = 0.9;
     g.drawImage(s, -260, -100);
     g.restore();
@@ -327,24 +356,24 @@
     g.fillRect(0, 0, w, h);
     grain(g, w, h, 1);
 
-    // Banda negra superior
+    // Banda superior
     g.fillStyle = INK;
     g.fillRect(0, 90, w, 290);
-    g.fillStyle = CFG.accent;
+    g.fillStyle = HIGHLIGHT;
     g.font = `bold 24px ${FONT_M}`;
-    g.fillText(`PASE DE ACCESO · SOCIO N° ${state.member}`, 40, 138);
+    g.fillText(`FICHA DE INGRESO · INTERNO N° ${state.member}`, 40, 138, w - 80);
     g.fillStyle = PAPER;
     g.font = `120px ${FONT_D}`;
     g.fillText("LA NUEVA", 36, 262, w - 72);
     g.fillText("VIOLENCIA", 36, 365, w - 72);
 
-    // Foto
+    // Foto de fichaje
     drawPhoto(g);
 
     // Campos a la derecha de la foto
     const fx = 456;
     const fw = w - fx - 48;
-    label(g, "NOMBRE", fx, 430);
+    label(g, "NOMBRE / ALIAS", fx, 430);
     g.fillStyle = INK;
     const name = (state.name || "TU NOMBRE").toUpperCase();
     const nf = fitText(g, name, (sz) => `${sz}px ${FONT_D}`, fw, 2, 64, 34);
@@ -357,19 +386,22 @@
     g.font = `bold ${lf.size}px ${FONT_M}`;
     lf.lines.forEach((l, i) => g.fillText(l, fx, 630 + 14 + lf.size + i * lf.size * 1.25));
 
-    label(g, "ENTRADA", fx, 770);
-    label(g, "SALIDA", fx + 150, 770);
+    label(g, "INGRESO", fx, 745);
+    label(g, "SALIDA", fx + 170, 745);
     g.fillStyle = INK;
     g.font = `44px ${FONT_D}`;
-    g.fillText(state.entry, fx, 830);
-    g.fillStyle = CFG.accent;
-    g.fillText("——", fx + 150, 830);
+    g.fillText(state.entry, fx, 800);
+    g.font = `18px ${FONT_M}`;
+    g.fillText(state.date, fx, 826);
+    g.fillStyle = ACCENT;
+    g.font = `44px ${FONT_D}`;
+    g.fillText("——", fx + 170, 800);
 
-    // Canción
-    label(g, "CANCIÓN FAVORITA", 40, 930);
+    // Cargo: la canción en loop
+    label(g, "CARGO: ESCUCHAR EN LOOP", 40, 930);
     g.fillStyle = INK;
     const song = (state.song || "La Nueva Violencia").toUpperCase();
-    const sf = fitText(g, song, (sz) => `${sz}px ${FONT_D}`, w - 80, 1, 80, 40);
+    const sf = fitText(g, song, (sz) => `${sz}px ${FONT_D}`, 400, 1, 80, 34);
     g.font = `${sf.size}px ${FONT_D}`;
     g.fillText(sf.lines[0], 40, 950 + sf.size);
 
@@ -384,25 +416,26 @@
     g.stroke();
     g.restore();
 
-    // Código de barras + QR
-    drawBarcode(g, 40, 1090, 470, 70);
+    // Código de barras, huella y QR
+    drawBarcode(g, 40, 1090, 330, 70);
+    drawFingerprint(g, 410, 1078, 140);
     drawQR(g, w - 40 - 130, 1080, 130);
 
-    // Sello sobre la foto
-    drawStamp(g, 250, 800);
+    // Sello
+    drawStamp(g, 600, 900);
 
     // Texto vertical lateral
     g.save();
     g.translate(w - 14, 880);
     g.rotate(-Math.PI / 2);
-    g.fillStyle = "#77756f";
+    g.fillStyle = MUTED;
     g.font = `16px ${FONT_M}`;
-    g.fillText("FAN-MADE · NO OFICIAL · SIN AMANECER", 0, 0);
+    g.fillText("FAN-MADE · FICCIÓN · NO OFICIAL", 0, 0);
     g.restore();
 
     g.restore(); // clip
 
-    // Ranura del lanyard (agujero real, transparente)
+    // Ranura del clip (agujero real, transparente)
     g.save();
     g.globalCompositeOperation = "destination-out";
     roundRect(g, w / 2 - 70, 34, 140, 26, 13);
@@ -410,9 +443,105 @@
     g.restore();
   }
 
+  // Regla de estatura y placa de fichaje sobre la foto
+  function drawMugshotOverlay(g) {
+    const { x, y, w, h } = PHOTO;
+    g.save();
+    g.beginPath();
+    g.rect(x, y, w, h);
+    g.clip();
+    g.lineCap = "butt";
+    for (let k = 0, cm = 200; y + 30 + k * 20 < y + h - 4; k++, cm -= 5) {
+      const ty = y + 30 + k * 20;
+      const len = k % 2 === 0 ? 30 : 14;
+      for (const [x0, x1] of [[x, x + len], [x + w - len, x + w]]) {
+        g.strokeStyle = INK;
+        g.lineWidth = 5;
+        g.beginPath(); g.moveTo(x0, ty); g.lineTo(x1, ty); g.stroke();
+        g.strokeStyle = PAPER;
+        g.lineWidth = 2;
+        g.beginPath(); g.moveTo(x0, ty); g.lineTo(x1, ty); g.stroke();
+      }
+      if (k % 2 === 0) {
+        g.font = `bold 16px ${FONT_M}`;
+        g.lineWidth = 4;
+        g.strokeStyle = INK;
+        g.fillStyle = PAPER;
+        g.strokeText(String(cm), x + 36, ty + 6);
+        g.fillText(String(cm), x + 36, ty + 6);
+      }
+    }
+
+    // Placa con número de interno
+    const pw = 250, ph = 96;
+    const px = x + (w - pw) / 2, py = y + h - ph - 16;
+    g.fillStyle = INK;
+    g.fillRect(px, py, pw, ph);
+    g.strokeStyle = MUTED;
+    g.lineWidth = 2;
+    g.strokeRect(px + 5, py + 5, pw - 10, ph - 10);
+    g.textAlign = "center";
+    g.fillStyle = HIGHLIGHT;
+    g.font = `bold 15px ${FONT_M}`;
+    g.fillText("LA NUEVA VIOLENCIA", px + pw / 2, py + 26);
+    g.fillStyle = PAPER;
+    g.font = `36px ${FONT_D}`;
+    g.fillText(state.member, px + pw / 2, py + 63);
+    g.fillStyle = MUTED;
+    g.font = `13px ${FONT_M}`;
+    g.fillText(state.date, px + pw / 2, py + 84);
+    g.restore();
+  }
+
+  // Huella digital dibujada (no es de nadie)
+  function drawFingerprint(g, x, y, size) {
+    const r = rng(hash(state.member + "huella"));
+    const c = makeCanvas(size, size);
+    const p = c.getContext("2d");
+    const cx = size / 2 + (r() - 0.5) * 6;
+    const cy = size / 2 + 4;
+    p.save();
+    p.beginPath();
+    p.ellipse(cx, cy, size * 0.32, size * 0.42, 0, 0, Math.PI * 2);
+    p.clip();
+    p.strokeStyle = INK;
+    p.lineWidth = 2.2;
+    for (let i = 0; i < 16; i++) {
+      const rx = 4 + i * 3.4;
+      const ry = rx * 1.35;
+      let a = r() * Math.PI * 2;
+      const end = a + Math.PI * 2;
+      while (a < end) {
+        const seg = 0.6 + r() * 1.6;
+        p.beginPath();
+        p.ellipse(cx, cy + i * 0.6, rx, ry, 0.08, a, Math.min(end, a + seg));
+        p.stroke();
+        a += seg + 0.12 + r() * 0.25;
+      }
+    }
+    p.restore();
+    // Tinta irregular
+    p.globalCompositeOperation = "destination-out";
+    for (let k = 0; k < 500; k++) {
+      p.globalAlpha = r();
+      p.fillRect(r() * size, r() * size, 1 + r() * 3, 1 + r() * 3);
+    }
+    g.save();
+    g.strokeStyle = MUTED;
+    g.lineWidth = 2;
+    g.strokeRect(x, y, size, size);
+    g.globalAlpha = 0.85;
+    g.drawImage(c, x, y);
+    g.globalAlpha = 1;
+    g.fillStyle = MUTED;
+    g.font = `12px ${FONT_M}`;
+    g.fillText("PULGAR DER.", x + 6, y + 16);
+    g.restore();
+  }
+
   function label(g, text, x, y) {
     g.save();
-    g.fillStyle = "#6d6b66";
+    g.fillStyle = MUTED;
     g.font = `18px ${FONT_M}`;
     g.fillText(text, x, y);
     g.restore();
@@ -426,16 +555,17 @@
     const g = ctx;
     const { w, h } = STORY;
 
-    g.fillStyle = "#0c0c0c";
+    g.fillStyle = INK;
     g.fillRect(0, 0, w, h);
     grain(g, w, h, 1.4);
 
-    // Texto grande de fondo
+    // "SE BUSCA" de fondo
     g.save();
-    g.fillStyle = "#161616";
-    g.font = `300px ${FONT_D}`;
+    g.fillStyle = MUTED;
+    g.globalAlpha = 0.13;
+    g.font = `230px ${FONT_D}`;
     g.textAlign = "center";
-    for (let i = 0; i < 7; i++) g.fillText("LNV", w / 2 + (i % 2 ? 160 : -160), 300 + i * 260);
+    for (let i = 0; i < 9; i++) g.fillText("SE BUSCA", w / 2 + (i % 2 ? 120 : -120), 250 + i * 230);
     g.restore();
 
     // Posición real de la ranura tras rotar la credencial
@@ -460,38 +590,38 @@
 
     // Clip metálico
     g.save();
-    g.fillStyle = "#9a9a96";
+    g.fillStyle = MUTED;
     roundRect(g, slotX - 36, slotY - 56, 72, 70, 10);
     g.fill();
-    g.fillStyle = "#5c5c59";
+    g.fillStyle = INK;
     roundRect(g, slotX - 20, slotY - 42, 40, 30, 6);
     g.fill();
     g.restore();
 
     // Pie
     g.save();
-    g.fillStyle = CFG.accent;
+    g.fillStyle = HIGHLIGHT;
     g.font = `bold 30px ${FONT_M}`;
     g.textAlign = "center";
     const url = qrUrl().replace(/^https?:\/\//, "").replace(/\/$/, "");
     g.fillText(CFG.footer + url, w / 2, h - 120, w - 120);
-    g.fillStyle = "#77756f";
+    g.fillStyle = MUTED;
     g.font = `22px ${FONT_M}`;
-    g.fillText("fan-made · sin relación oficial con Dillom", w / 2, h - 76);
+    g.fillText("fan-made · ficción · sin relación oficial con Dillom", w / 2, h - 76);
     g.restore();
   }
 
   function drawStrap(g, cx, bottom) {
     const sw = 96;
     g.save();
-    g.fillStyle = INK;
+    g.fillStyle = ACCENT;
     g.fillRect(cx - sw / 2, -10, sw, bottom + 10);
-    g.strokeStyle = CFG.accent;
+    g.strokeStyle = HIGHLIGHT;
     g.lineWidth = 4;
     g.strokeRect(cx - sw / 2 + 8, -10, sw - 16, bottom + 10);
     g.translate(cx, 0);
     g.rotate(Math.PI / 2);
-    g.fillStyle = PAPER;
+    g.fillStyle = INK;
     g.font = `34px ${FONT_D}`;
     let x = 10;
     const t = "LA NUEVA VIOLENCIA  ✕  ";
@@ -522,7 +652,7 @@
       .replace(/[̀-ͯ]/g, "")
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
-    return `pase-lnv-${slug || "fan"}${suffix}.png`;
+    return `ficha-lnv-${slug || "fan"}${suffix}.png`;
   }
 
   function cardExport() {
@@ -602,7 +732,7 @@
         const blob = await toBlob(canvas);
         const file = new File([blob], fileName(""), { type: "image/png" });
         try {
-          await navigator.share({ files: [file], title: "Mi pase · La Nueva Violencia" });
+          await navigator.share({ files: [file], title: "Mi ficha · La Nueva Violencia" });
         } catch (_) { /* cancelado */ }
       });
     }

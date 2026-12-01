@@ -1,9 +1,11 @@
-# Pase · La Nueva Violencia (fan-made)
+# Ficha de ingreso · La Nueva Violencia (fan-made)
 
-Generador de credenciales hecho por fans para **La Nueva Violencia** de Dillom.
-Pones tu nombre, foto, nivel de acceso y canción favorita, y descargas tu pase como historia de Instagram (1080×1920) o solo la credencial.
+Generador hecho por fans de un carnet de recluso / ficha de ingreso para **La Nueva Violencia** de Dillom.
+Pones tu nombre, foto de fichaje, nivel de acceso y la canción que escuchas en loop (tu "cargo"), y descargas la ficha como historia de Instagram (1080×1920) o solo el carnet.
 
-> Proyecto de fans, sin relación oficial con Dillom ni su sello.
+> Proyecto de fans y de ficción, sin relación oficial con Dillom ni su sello.
+
+Paleta: [coolors.co/palette/e6f4e8-1c182d-8f855f-ead654-e765a1](https://coolors.co/palette/e6f4e8-1c182d-8f855f-ead654-e765a1)
 
 ## Cómo funciona
 
@@ -37,7 +39,23 @@ python3 -m http.server 8000
 Hay dos versiones de las mismas pruebas de humo:
 
 - **En el navegador** (`tests/index.html`): sin instalar nada. Además de validar `config.js` y el QR, abre la app real, escribe un nombre, cambia nivel y canción, y revisa que la credencial se redibuje y se exporte como PNG sin errores.
-- **En Node** (`tests/smoke.test.mjs`): las corre GitHub Actions automáticamente en cada push (pestaña *Actions* del repo). Si algún día instalas Node, también puedes correrlas con `node --test`.
+- **En Node** (`tests/smoke.test.mjs`): pensadas para GitHub Actions. Si algún día instalas Node, también puedes correrlas con `node --test`.
+
+Para que GitHub las corra en cada push (pestaña *Actions*), crea `.github/workflows/tests.yml` con:
+
+```yaml
+name: Pruebas
+on: [push, pull_request]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test
+```
 
 ## Publicarlo en GitHub Pages
 
@@ -54,10 +72,10 @@ En `config.js`:
 
 | Campo     | Qué hace                                           |
 |-----------|----------------------------------------------------|
-| `accent`  | Color de sellos y detalles                         |
+| `palette` | Colores: papel, tinta, secundario, resaltado, sello |
 | `qrUrl`   | A dónde lleva el QR (vacío = la página misma)      |
 | `repoUrl` | Link al código en el pie de la página              |
 | `footer`  | Texto al pie de la historia                        |
-| `songs`   | Sugerencias de canción favorita                    |
+| `songs`   | Sugerencias para el cargo (canción en loop)        |
 | `levels`  | Niveles de acceso                                  |
 | `stamps`  | Frases del sello                                   |

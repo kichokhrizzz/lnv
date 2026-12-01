@@ -16,7 +16,9 @@ function loadConfig() {
 test("config.js define LNV_CONFIG con los campos esperados", () => {
   const cfg = loadConfig();
   assert.ok(cfg, "LNV_CONFIG no existe");
-  assert.match(cfg.accent, /^#[0-9a-f]{6}$/i, "accent debe ser un color hex");
+  for (const k of ["paper", "ink", "muted", "highlight", "accent"]) {
+    assert.match(cfg.palette?.[k] ?? "", /^#[0-9a-f]{6}$/i, `palette.${k} debe ser un color hex`);
+  }
   for (const key of ["songs", "levels", "stamps"]) {
     assert.ok(Array.isArray(cfg[key]) && cfg[key].length > 0, `${key} vacío`);
     for (const v of cfg[key]) assert.equal(typeof v, "string");

@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Pase · La Nueva Violencia (fan-made)</title>
-  <meta name="description" content="Generador fan-made de pases para La Nueva Violencia de Dillom. Pon tu nombre y foto y descarga tu credencial." />
-  <meta property="og:title" content="Pase · La Nueva Violencia (fan-made)" />
-  <meta property="og:description" content="Haz tu credencial para la noche que no termina." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23ff2b2b' font-family='Impact'>LNV</text></svg>" />
+  <title>Ficha de ingreso · La Nueva Violencia (fan-made)</title>
+  <meta name="description" content="Generador fan-made de fichas de ingreso para La Nueva Violencia de Dillom. Pon tu nombre y foto y descarga tu carnet." />
+  <meta property="og:title" content="Ficha de ingreso · La Nueva Violencia (fan-made)" />
+  <meta property="og:description" content="Tu carnet de interno para la noche que no termina." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231c182d'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23e765a1' font-family='Impact'>LNV</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
@@ -15,8 +15,8 @@
 </head>
 <body>
   <header class="top">
-    <h1>LA NUEVA VIOLENCIA <span>/ pase de la noche que no termina</span></h1>
-    <p class="tag">fan-made · no oficial · tu foto no sale de tu dispositivo</p>
+    <h1>LA NUEVA VIOLENCIA <span>/ ficha de ingreso · la noche que no termina</span></h1>
+    <p class="tag">fan-made · ficción · tu foto no sale de tu dispositivo</p>
   </header>
 
   <main class="layout">
@@ -38,7 +38,7 @@
         <label class="field">
           <span>Filtro</span>
           <select id="filter">
-            <option value="copy">Fotocopia</option>
+            <option value="copy">Fotocopia de fichaje</option>
             <option value="flash">Flash 5 a.m.</option>
             <option value="none">Sin filtro</option>
           </select>
@@ -56,14 +56,14 @@
       </label>
 
       <label class="field">
-        <span>Canción favorita</span>
+        <span>Cargo: canción en loop</span>
         <input id="song" list="songs" maxlength="32" placeholder="Escribe o elige" />
         <datalist id="songs"></datalist>
       </label>
 
       <div class="row">
         <label class="field">
-          <span>Socio N°</span>
+          <span>Interno N°</span>
           <input id="member" readonly />
         </label>
         <button id="reroll" type="button" class="ghost" title="Otro número y otro sello">↻ otro</button>
@@ -71,13 +71,13 @@
 
       <div class="actions">
         <button id="dlStory" type="button">Descargar historia</button>
-        <button id="dlCard" type="button" class="ghost">Solo credencial</button>
+        <button id="dlCard" type="button" class="ghost">Solo el carnet</button>
         <button id="share" type="button" class="ghost" hidden>Compartir</button>
       </div>
     </form>
 
     <section class="preview">
-      <canvas id="canvas" width="1080" height="1920" aria-label="Vista previa de la credencial"></canvas>
+      <canvas id="canvas" width="1080" height="1920" aria-label="Vista previa de la ficha"></canvas>
     </section>
   </main>
 
