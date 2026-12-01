@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Pruebas · Pase LNV</title>
+  <style>
+    body { background: #0c0c0c; color: #ecebe6; font: 14px/1.5 ui-monospace, monospace; padding: 24px; }
+    h1 { font-size: 18px; margin: 0 0 16px; }
+    li { list-style: none; padding: 4px 0; }
+    .ok::before { content: "✓ "; color: #46d369; }
+    .fail::before { content: "✗ "; color: #ff2b2b; }
+    .fail small { display: block; color: #ff8a8a; margin-left: 18px; }
+    #summary { margin-top: 16px; font-weight: bold; }
+    iframe { width: 1100px; height: 900px; border: 1px solid #333; margin-top: 24px; transform: scale(.5); transform-origin: 0 0; }
+  </style>
+</head>
+<body>
+  <h1>Pruebas del generador · abre esta página con el servidor local</h1>
+  <ul id="results"></ul>
+  <div id="summary">Corriendo…</div>
+  <iframe id="app" src="../index.html"></iframe>
+
+  <script src="../vendor/qrcode.js"></script>
+  <script src="../config.js"></script>
+  <script>
+  (async () => {
+    const results = document.getElementById("results");
+    let pass = 0, fail = 0;
+    const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    async function test(name, fn) {
+      const li = document.createElement("li");
+      try { await fn(); li.className = "ok"; li.textContent = name; pass++; }
+      catch (e) { li.className = "fail"; li.innerHTML = `${name}<small>${e.message}</small>`; fail++; }
+      results.appendChild(li);
+    }
+
+    if (location.protocol === "file:") {
+      document.getElementById("summary").textContent =
+        "Abre esta página desde el servidor: python3 -m http.server 8000 → http://localhost:8000/tests/";
+      return;
+    }
+
+    const cfg = window.LNV_CONFIG;
+
+    await test("config.js define LNV_CONFIG con los campos esperados", () => {
+      assert(cfg, "LNV_CONFIG no existe");
+      assert(/^#[0-9a-f]{6}$/i.test(cfg.accent), "accent debe ser un color hex");
+      for (const k of ["songs", "levels", "stamps"]) {
+        assert(Array.isArray(cfg[k]) && cfg[k].length, `${k} vacío`);
+        cfg[k].forEach((v) => assert(typeof v === "string", `${k} tiene un valor que no es texto`));
+      }
+    });
+
+    await test("los sellos caben en el diseño (máx. 24 caracteres)", () => {
+      cfg.stamps.forEach((s) => assert(s.length <= 24, `sello largo: ${s}`));
+    });
+
+    await test("el QR se genera para una URL de GitHub Pages", () => {
+      const qr = qrcode(0, "M");
+      qr.addData("https://usuario.github.io/credencial-lnv/");
+      qr.make();
+      assert(qr.getModuleCount() >= 21, "QR demasiado pequeño");
+    });
+
+    // ── Pruebas sobre la app real dentro del iframe ──
+    const frame = document.getElementById("app");
+    const errors = [];
+    await new Promise((r) => (frame.contentDocument?.readyState === "complete" ? r() : frame.addEventListener("load", r, { once: true })));
+    const win = frame.contentWindow;
+    const doc = frame.contentDocument;
+    win.addEventListener("error", (e) => errors.push(e.message));
+    await doc.fonts.ready;
+    await sleep(400);
+
+    const canvas = doc.getElementById("canvas");
+    const snap = () => {
+      const d = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+      let h = 0;
+      for (let i = 0; i < d.length; i += 97) h = (h * 31 + d[i]) | 0;
+      return h;
+    };
+
+    await test("la página carga y llena el formulario", () => {
+      assert(doc.getElementById("level").options.length === cfg.levels.length, "niveles no cargados");
+      assert(/^\d{6}$/.test(doc.getElementById("member").value), "número de socio inválido");
+    });
+
+    await test("el canvas de la historia mide 1080×1920 y tiene dibujo", () => {
+      assert(canvas.width === 1080 && canvas.height === 1920, "tamaño incorrecto");
+      const px = canvas.getContext("2d").getImageData(540, 1000, 1, 1).data;
+      assert(px[3] === 255, "el canvas está vacío");
+    });
+
+    await test("escribir el nombre actualiza la credencial", async () => {
+      const before = snap();
+      const input = doc.getElementById("name");
+      input.value = "Prueba LNV";
+      input.dispatchEvent(new win.Event("input"));
+      await sleep(200);
+      assert(snap() !== before, "el canvas no cambió");
+    });
+
+    await test("cambiar nivel y canción actualiza la credencial", async () => {
+      const before = snap();
+      const sel = doc.getElementById("level");
+      sel.value = cfg.levels[cfg.levels.length - 1];
+      sel.dispatchEvent(new win.Event("change"));
+      const song = doc.getElementById("song");
+      song.value = cfg.songs[0];
+      song.dispatchEvent(new win.Event("input"));
+      await sleep(200);
+      assert(snap() !== before, "el canvas no cambió");
+    });
+
+    await test("el botón ↻ cambia el número de socio", async () => {
+      const m = doc.getElementById("member");
+      const before = m.value;
+      doc.getElementById("reroll").click();
+      await sleep(50);
+      assert(m.value !== before, "no cambió el número");
+    });
+
+    await test("la imagen se exporta como PNG", async () => {
+      const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+      assert(blob && blob.type === "image/png", "no se generó PNG");
+      assert(blob.size > 50_000, `PNG sospechosamente chico (${blob.size} bytes)`);
+    });
+
+    await test("sin errores de JavaScript en la app", () => {
+      assert(errors.length === 0, errors.join(" | "));
+    });
+
+    const s = document.getElementById("summary");
+    s.textContent = `${pass} pasaron · ${fail} fallaron`;
+    s.style.color = fail ? "#ff2b2b" : "#46d369";
+    document.title = fail ? "✗ Pruebas" : "✓ Pruebas";
+  })();
+  </script>
+</body>
+</html>

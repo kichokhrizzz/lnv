@@ -22,12 +22,22 @@ vendor/      → librería de QR
 
 ## Correrlo localmente
 
-Abre `index.html` en el navegador, o levanta un servidor:
+No necesitas instalar nada: Python 3 ya viene en macOS (con las Command Line Tools).
 
 ```bash
+cd credencial-lnv
 python3 -m http.server 8000
-# http://localhost:8000
 ```
+
+- La web: http://localhost:8000
+- Las pruebas: http://localhost:8000/tests/ (corren en el navegador y muestran ✓/✗)
+
+## Pruebas
+
+Hay dos versiones de las mismas pruebas de humo:
+
+- **En el navegador** (`tests/index.html`): sin instalar nada. Además de validar `config.js` y el QR, abre la app real, escribe un nombre, cambia nivel y canción, y revisa que la credencial se redibuje y se exporte como PNG sin errores.
+- **En Node** (`tests/smoke.test.mjs`): las corre GitHub Actions automáticamente en cada push (pestaña *Actions* del repo). Si algún día instalas Node, también puedes correrlas con `node --test`.
 
 ## Publicarlo en GitHub Pages
 
