@@ -17,7 +17,7 @@ window.LNV_CONFIG = {
   // Texto al pie de la historia (tu @ de Instagram, por ejemplo).
   footer: "crea la tuya → ",
 
-  // Tracklist de La Nueva Violencia (opciones del campo "cargo: canción en loop").
+  // Tracklist de La Nueva Violencia (opciones del campo "canción en loop").
   songs: [
     "La Nueva Violencia",
     "Vedette",

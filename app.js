@@ -401,8 +401,8 @@
     g.font = `44px ${FONT_D}`;
     g.fillText("——", fx + 170, 800);
 
-    // Cargo: la canción en loop
-    label(g, "CARGO: ESCUCHAR EN LOOP", 40, 930);
+    // Canción en loop
+    label(g, "CANCIÓN EN LOOP", 40, 930);
     g.fillStyle = INK;
     const song = state.song.toUpperCase();
     const sf = fitText(g, song, (sz) => `${sz}px ${FONT_D}`, 400, 1, 80, 34);
