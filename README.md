@@ -1,7 +1,7 @@
 # Ficha de ingreso · La Nueva Violencia (fan-made)
 
 Generador hecho por fans de un carnet de recluso / ficha de ingreso para **La Nueva Violencia** de Dillom.
-Pones tu nombre, foto de fichaje, nivel de acceso y la canción que escuchas en loop (tu "cargo"), y descargas la ficha como historia de Instagram (1080×1920) o solo el carnet.
+Pones tu nombre, foto de fichaje, nivel de acceso, la canción que escuchas en loop (tu "cargo") y a cuántos conciertos de la gira fuiste (tus "reincidencias"), y descargas la ficha como historia de Instagram (1080×1920) o solo el carnet.
 
 > Proyecto de fans y de ficción, sin relación oficial con Dillom ni su sello.
 
@@ -64,7 +64,7 @@ jobs:
 3. Elige la rama `main` y la carpeta `/ (root)` → **Save**.
 4. En uno o dos minutos queda en `https://TU-USUARIO.github.io/credencial-lnv/`.
 
-Después, en `config.js`, pon esa URL en `qrUrl` y el link del repo en `repoUrl`.
+Después, en `config.js`, pon esa URL en `qrUrl`.
 
 ## Personalizar
 
@@ -74,8 +74,8 @@ En `config.js`:
 |-----------|----------------------------------------------------|
 | `palette` | Colores: papel, tinta, secundario, resaltado, sello |
 | `qrUrl`   | A dónde lleva el QR (vacío = la página misma)      |
-| `repoUrl` | Link al código en el pie de la página              |
 | `footer`  | Texto al pie de la historia                        |
-| `songs`   | Sugerencias para el cargo (canción en loop)        |
+| `songs`   | Tracklist para el cargo (canción en loop)          |
+| `maxConcerts` | Máximo de conciertos en "reincidencias"      |
 | `levels`  | Niveles de acceso                                  |
 | `stamps`  | Frases del sello                                   |

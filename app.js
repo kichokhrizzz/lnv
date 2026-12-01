@@ -24,7 +24,8 @@
   const state = {
     name: "",
     level: CFG.levels[0],
-    song: "",
+    song: CFG.songs[0],
+    concerts: 1,
     member: randomMember(),
     stamp: pick(CFG.stamps),
     filter: "copy",
@@ -367,6 +368,9 @@
     g.fillText("LA NUEVA", 36, 262, w - 72);
     g.fillText("VIOLENCIA", 36, 365, w - 72);
 
+    // Reincidencias: conciertos de la gira
+    drawConcerts(g, 556, 168, 184, 196);
+
     // Foto de fichaje
     drawPhoto(g);
 
@@ -400,7 +404,7 @@
     // Cargo: la canción en loop
     label(g, "CARGO: ESCUCHAR EN LOOP", 40, 930);
     g.fillStyle = INK;
-    const song = (state.song || "La Nueva Violencia").toUpperCase();
+    const song = state.song.toUpperCase();
     const sf = fitText(g, song, (sz) => `${sz}px ${FONT_D}`, 400, 1, 80, 34);
     g.font = `${sf.size}px ${FONT_D}`;
     g.fillText(sf.lines[0], 40, 950 + sf.size);
@@ -440,6 +444,26 @@
     g.globalCompositeOperation = "destination-out";
     roundRect(g, w / 2 - 70, 34, 140, 26, 13);
     g.fill();
+    g.restore();
+  }
+
+  function drawConcerts(g, x, y, w, h) {
+    const n = state.concerts;
+    g.save();
+    g.strokeStyle = MUTED;
+    g.lineWidth = 2;
+    g.strokeRect(x, y, w, h);
+    g.textAlign = "center";
+    g.fillStyle = HIGHLIGHT;
+    g.font = `bold 17px ${FONT_M}`;
+    g.fillText("REINCIDENCIAS", x + w / 2, y + 30);
+    g.fillStyle = n === 0 ? MUTED : PAPER;
+    g.font = `110px ${FONT_D}`;
+    g.fillText(String(n), x + w / 2, y + 146, w - 20);
+    g.fillStyle = MUTED;
+    g.font = `14px ${FONT_M}`;
+    const sub = n === 0 ? "PRIMER INGRESO" : n === 1 ? "CONCIERTO DE LA GIRA" : "CONCIERTOS DE LA GIRA";
+    g.fillText(sub, x + w / 2, y + 178, w - 16);
     g.restore();
   }
 
@@ -633,6 +657,15 @@
     g.restore();
   }
 
+  // Solo enteros entre 0 y el máximo configurado ("3.7" → 3, "-2" → 0).
+  function toConcerts(raw) {
+    const str = String(raw).trim();
+    const n = Number(str);
+    if (!str || !Number.isFinite(n) || n < 0) return 0;
+    return Math.min(CFG.maxConcerts, Math.floor(n));
+  }
+  window.LNV_toConcerts = toConcerts; // para las pruebas
+
   // ── Render agrupado ────────────────────────────────────────
   let queued = false;
   function render() {
@@ -682,15 +715,17 @@
   function initForm() {
     const levelSel = $("level");
     CFG.levels.forEach((l) => levelSel.add(new Option(l, l)));
-    const dl = $("songs");
-    CFG.songs.forEach((s) => dl.appendChild(new Option(s)));
+    const songSel = $("song");
+    CFG.songs.forEach((s, i) => songSel.add(new Option(`${String(i + 1).padStart(2, "0")}. ${s}`, s)));
+    const concerts = $("concerts");
+    concerts.max = CFG.maxConcerts;
     $("member").value = state.member;
 
-    if (CFG.repoUrl) $("repoLink").href = CFG.repoUrl;
-    else $("repoLink").hidden = true;
 
     $("name").addEventListener("input", (e) => { state.name = e.target.value.trim(); render(); });
-    $("song").addEventListener("input", (e) => { state.song = e.target.value.trim(); render(); });
+    songSel.addEventListener("change", (e) => { state.song = e.target.value; render(); });
+    concerts.addEventListener("input", () => { state.concerts = toConcerts(concerts.value); render(); });
+    concerts.addEventListener("change", () => { concerts.value = state.concerts; });
     levelSel.addEventListener("change", (e) => { state.level = e.target.value; render(); });
     $("filter").addEventListener("change", (e) => { state.filter = e.target.value; render(); });
     $("zoom").addEventListener("input", (e) => { state.zoom = +e.target.value; render(); });

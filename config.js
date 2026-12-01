@@ -14,22 +14,29 @@ window.LNV_CONFIG = {
   // A dónde lleva el QR de la ficha. Vacío = la URL de esta misma página.
   qrUrl: "",
 
-  // Link al repo (se muestra en el pie de la página). Vacío = se oculta.
-  repoUrl: "",
-
   // Texto al pie de la historia (tu @ de Instagram, por ejemplo).
   footer: "crea la tuya → ",
 
-  // Sugerencias para el campo "cargo" (la canción que escuchas en loop).
-  // El usuario puede escribir cualquier otra; completa la lista con el tracklist.
+  // Tracklist de La Nueva Violencia (opciones del campo "cargo: canción en loop").
   songs: [
-    "Gente Común",
     "La Nueva Violencia",
     "Vedette",
-    "Superdiversión",
     "Papá Se Volvió Loco",
+    "Gente Común",
+    "Souvenir",
+    "Superdiversión",
+    "Cocodrilo",
+    "Minas",
     "Fashion",
+    "Nadie Coge Gratis",
+    "Palermo Hollywood",
+    "Elvis Interludio",
+    "Maniquí",
+    "Amigos",
   ],
+
+  // Máximo de conciertos que se puede marcar en "reincidencias".
+  maxConcerts: 99,
 
   // Niveles de acceso (satíricos, inventados).
   levels: [

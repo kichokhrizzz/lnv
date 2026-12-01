@@ -57,8 +57,12 @@
 
       <label class="field">
         <span>Cargo: canción en loop</span>
-        <input id="song" list="songs" maxlength="32" placeholder="Escribe o elige" />
-        <datalist id="songs"></datalist>
+        <select id="song"></select>
+      </label>
+
+      <label class="field">
+        <span>Conciertos de esta gira a los que fuiste</span>
+        <input id="concerts" type="number" inputmode="numeric" min="0" max="99" step="1" value="1" />
       </label>
 
       <div class="row">
@@ -81,10 +85,7 @@
     </section>
   </main>
 
-  <footer class="bottom">
-    Proyecto de fans, sin relación con Dillom ni su sello.
-    <a href="https://github.com" id="repoLink" target="_blank" rel="noopener">código</a>
-  </footer>
+  <footer class="bottom">Proyecto de fans</footer>
 
   <script src="vendor/qrcode.js"></script>
   <script src="config.js"></script>

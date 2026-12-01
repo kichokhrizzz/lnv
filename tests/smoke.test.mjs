@@ -27,6 +27,18 @@ test("config.js define LNV_CONFIG con los campos esperados", () => {
   assert.equal(typeof cfg.footer, "string");
 });
 
+test("el tracklist tiene las 14 canciones en orden", () => {
+  const { songs } = loadConfig();
+  assert.equal(songs.length, 14);
+  assert.equal(songs[0], "La Nueva Violencia");
+  assert.equal(songs[13], "Amigos");
+});
+
+test("maxConcerts es un entero positivo", () => {
+  const { maxConcerts } = loadConfig();
+  assert.ok(Number.isInteger(maxConcerts) && maxConcerts > 0);
+});
+
 test("los sellos caben en el diseño (máx. 24 caracteres)", () => {
   for (const s of loadConfig().stamps) assert.ok(s.length <= 24, `sello largo: ${s}`);
 });

@@ -69,7 +69,10 @@
     // ── Pruebas sobre la app real dentro del iframe ──
     const frame = document.getElementById("app");
     const errors = [];
-    await new Promise((r) => (frame.contentDocument?.readyState === "complete" ? r() : frame.addEventListener("load", r, { once: true })));
+    // Espera a que la app real (no el about:blank inicial) termine de cargar
+    for (let i = 0; i < 100 && !(frame.contentDocument?.getElementById("canvas") && frame.contentDocument.readyState === "complete"); i++) {
+      await sleep(100);
+    }
     const win = frame.contentWindow;
     const doc = frame.contentDocument;
     win.addEventListener("error", (e) => errors.push(e.message));
@@ -110,13 +113,34 @@
       sel.value = cfg.levels[cfg.levels.length - 1];
       sel.dispatchEvent(new win.Event("change"));
       const song = doc.getElementById("song");
-      song.value = cfg.songs[0];
-      song.dispatchEvent(new win.Event("input"));
+      song.value = cfg.songs[3];
+      song.dispatchEvent(new win.Event("change"));
       await sleep(200);
       assert(snap() !== before, "el canvas no cambió");
     });
 
-    await test("el botón ↻ cambia el número de socio", async () => {
+    await test("el selector de canción tiene el tracklist completo", () => {
+      const opts = [...doc.getElementById("song").options].map((o) => o.value);
+      assert(opts.length === 14, `se esperaban 14 canciones, hay ${opts.length}`);
+      assert(opts[0] === "La Nueva Violencia" && opts[13] === "Amigos", "orden del tracklist incorrecto");
+    });
+
+    await test("conciertos: solo acepta enteros entre 0 y el máximo", () => {
+      const f = win.LNV_toConcerts;
+      const cases = [["3", 3], ["3.7", 3], ["-2", 0], ["", 0], ["abc", 0], ["1e1", 10], ["150", cfg.maxConcerts], ["0", 0]];
+      for (const [inp, exp] of cases) assert(f(inp) === exp, `"${inp}" → ${f(inp)}, se esperaba ${exp}`);
+    });
+
+    await test("cambiar los conciertos actualiza la ficha", async () => {
+      const before = snap();
+      const c = doc.getElementById("concerts");
+      c.value = "7";
+      c.dispatchEvent(new win.Event("input"));
+      await sleep(200);
+      assert(snap() !== before, "el canvas no cambió");
+    });
+
+    await test("el botón ↻ cambia el número de interno", async () => {
       const m = doc.getElementById("member");
       const before = m.value;
       doc.getElementById("reroll").click();
